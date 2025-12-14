@@ -1,0 +1,295 @@
+:root {
+    --primary-color: #6366f1;
+    --primary-hover: #4f46e5;
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --visual-node-bg: rgba(99, 102, 241, 0.1);
+    --visual-node-border: rgba(99, 102, 241, 0.3);
+}
+
+body {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-gradient);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+header {
+    text-align: center;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    margin: 0;
+    background: linear-gradient(to right, #818cf8, #c084fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+header p {
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+}
+
+.calculator-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.input-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 200px;
+}
+
+.input-group label {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.input-group input {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 1rem;
+    color: white;
+    font-size: 1.2rem;
+    font-family: 'Outfit', monospace;
+    transition: all 0.3s ease;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+.operator {
+    font-size: 2rem;
+    color: var(--text-muted);
+    padding-bottom: 0.8rem;
+}
+
+button {
+    width: 100%;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 1rem;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    margin-top: 1rem;
+}
+
+button:hover {
+    background: var(--primary-hover);
+}
+
+.hidden {
+    display: none;
+}
+
+#result-section {
+    animation: fadeIn 0.5s ease-out;
+}
+
+.final-result {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.final-result h2 {
+    font-size: 1.5rem;
+    color: var(--text-muted);
+}
+
+.final-result span {
+    color: #4ade80;
+    font-size: 2rem;
+}
+
+.visualization-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Tree Visualization Styles */
+.tree-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 5px;
+    /* Reduce margin to keep tree compact */
+    position: relative;
+}
+
+.children-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 20px;
+    position: relative;
+    /* Remove padding-top from here, handle in children */
+}
+
+/* Vertical line dropping from Parent to the Crossbar */
+.children-container::before {
+    content: '';
+    position: absolute;
+    top: -20px;
+    /* Start from bottom of parent content (margin gap) */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 20px;
+    background-color: var(--primary-color);
+}
+
+/* Styles for children nodes to draw the crossbar and stems */
+.children-container>.tree-node {
+    padding-top: 20px;
+    /* Space for the stem going up */
+}
+
+/* Vertical Stem up from child */
+.children-container>.tree-node::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 20px;
+    background-color: var(--primary-color);
+}
+
+/* Horizontal Crossbar */
+.children-container>.tree-node::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--primary-color);
+}
+
+/* Fix Crossbar for First Child (starts from center) */
+.children-container>.tree-node:first-child::after {
+    left: 50%;
+    width: 50%;
+}
+
+/* Fix Crossbar for Last Child (ends at center) */
+.children-container>.tree-node:last-child::after {
+    width: 50%;
+}
+
+/* Single child: no crossbar needed, just vertical line aligns with parent drop */
+.children-container>.tree-node:only-child::after {
+    display: none;
+}
+
+/* Fix overlapping borders/connectors logic if multiple children exist */
+/* The above logic handles 1, 2, or n children correctly for standard trees. */
+
+.node-content {
+    background: var(--card-bg);
+    border: 1px solid var(--primary-color);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    min-width: 120px;
+    position: relative;
+    transition: transform 0.2s;
+    z-index: 2;
+    /* Ensure content is above lines */
+}
+
+.node-content:hover {
+    transform: scale(1.05);
+    background: rgba(99, 102, 241, 0.2);
+    z-index: 100;
+}
+
+.node-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.node-eq {
+    font-family: monospace;
+    font-size: 1rem;
+    color: var(--text-main);
+}
+
+.node-res {
+    font-family: monospace;
+    color: #4ade80;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.toggle-details {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin-top: 5px;
+    padding: 2px;
+    color: var(--primary-color);
+}
+
+.node-details {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid var(--card-border);
+    font-size: 0.75rem;
+    text-align: left;
+    color: var(--text-muted);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
